@@ -31,7 +31,8 @@ const {
     DisconnectReason,
     proto,
     makeCacheableSignalKeyStore,
-    useMultiFileAuthState
+    useMultiFileAuthState,
+    fetchLatestWaWebVersion
 } = require('@whiskeysockets/baileys');
 const qrcode = require('qrcode-terminal');
 const QRCode = require('qrcode');
@@ -315,10 +316,15 @@ async function connectWhatsApp() {
             reconnectTimeout = null;
         }
 
-        console.log('📱 Création socket WhatsApp...');
+               console.log('📱 Création socket WhatsApp...');
         const currentTimeout = getAdaptiveTimeout();
+
+        const { version, error: versionError } = await fetchLatestWaWebVersion();
+        if (versionError) console.warn('⚠️ Version live indisponible :', versionError.message || versionError);
+        console.log('🌐 Version WA Web utilisée :', version.join('.'));
         
         sock = makeWASocket({
+            version,
             auth: state,
             usePairingCode: true, // Active la prise en charge du code de parrainage
             syncFullHistory: false,
