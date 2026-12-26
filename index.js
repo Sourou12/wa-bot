@@ -215,7 +215,20 @@ function formatNumber(rawNumber) {
     cleanNumber = cleanNumber.replace(/^\+/, '');
     return `${cleanNumber}@s.whatsapp.net`;
 }
+async function resolveJid(rawNumber) {
+    let n = String(rawNumber).replace(/\D/g, '');
+    if (n.startsWith('229')) n = n.slice(3);
+    if (n.length === 10 && n.startsWith('01')) n = n.slice(2);
 
+    // Numéro non béninois : on garde le format habituel
+    if (n.length !== 8) return formatNumber(rawNumber);
+
+    for (const candidat of [`22901${n}`, `229${n}`]) {
+        const [res] = (await sock.onWhatsApp(candidat)) || [];
+        if (res?.exists) return res.jid;
+    }
+    throw new Error('Numéro introuvable sur WhatsApp');
+}
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -872,9 +885,9 @@ app.post('/send-message', async (req, res) => {
     
     try {
         const jid = formatNumber(rawNumber);
-        console.log(`\n📨 Nouvel envoi simple vers ${rawNumber}`);
-        
-        const result = await sock.sendMessage(jid, { text: message });
+               console.log(`\n📨 Nouvel envoi simple vers ${rawNumber}`);
+        const jid = await resolveJid(rawNumber);
+        console.log('🎯 JID utilisé :', jid);
         
         console.log(`✅ Message envoyé avec succès - ID: ${result?.key?.id}\n`);
         
