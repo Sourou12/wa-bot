@@ -51,6 +51,13 @@ app.use((req, res, next) => {
     if (req.method === 'OPTIONS') return res.sendStatus(200);
     next();
 });
+const API_KEY = process.env.API_KEY;
+
+app.use(['/send-message', '/send-bulk-messages', '/bulk-status', '/bulk-cancel', '/reset-auth', '/check-auth', '/qr'], (req, res, next) => {
+    const key = req.get('x-api-key') || req.query.key;
+    if (!API_KEY || key !== API_KEY) return res.status(401).json({ error: 'Non autorisé' });
+    next();
+});
 
 // ==================== CONFIGURATION ====================
 const PORT = process.env.PORT || 10000;
@@ -337,6 +344,7 @@ async function connectWhatsApp() {
             queryTimeoutMs: currentTimeout,
             
             logger: pino({ level: 'warn' }),
+            fireInitQueries: false,
             markOnlineOnConnect: false,
             retryRequestDelayMs: 5000,
             maxMsgRetryCount: 3
