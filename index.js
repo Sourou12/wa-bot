@@ -59,7 +59,10 @@ const API_KEY = process.env.API_KEY;
 
 app.use(['/send-message', '/send-bulk-messages', '/bulk-status', '/bulk-cancel', '/reset-auth', '/check-auth', '/qr'], (req, res, next) => {
     const key = req.get('x-api-key') || req.query.key;
-    if (!API_KEY || key !== API_KEY) return res.status(401).json({ error: 'Non autorisé' });
+    if (!API_KEY || key !== API_KEY) {
+        console.log(`🔒 Refusé ${req.originalUrl} | clé reçue : ${key ? key.length + ' caractères' : 'aucune'} | attendue : ${API_KEY ? API_KEY.length + ' caractères' : 'non définie'}`);
+        return res.status(401).json({ error: 'Non autorisé' });
+    }
     next();
 });
 
