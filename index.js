@@ -884,13 +884,13 @@ app.post('/send-message', async (req, res) => {
     }
     
     try {
-        const jid = formatNumber(rawNumber);
-               console.log(`\n📨 Nouvel envoi simple vers ${rawNumber}`);
+        console.log(`\n📨 Nouvel envoi simple vers ${rawNumber}`);
         const jid = await resolveJid(rawNumber);
         console.log('🎯 JID utilisé :', jid);
-        
+
+        const result = await sock.sendMessage(jid, { text: message });
         console.log(`✅ Message envoyé avec succès - ID: ${result?.key?.id}\n`);
-        
+
         res.json({ 
             success: true, 
             jid, 
