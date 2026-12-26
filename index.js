@@ -355,7 +355,7 @@ async function connectWhatsApp() {
             auth: state,
             usePairingCode: true, // Active la prise en charge du code de parrainage
             syncFullHistory: false,
-            shouldSyncHistoryMessage: () => false,
+           
             
             browser: ["Ubuntu", "Chrome", "20.0.04"],
             
